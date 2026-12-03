@@ -291,7 +291,6 @@ async function zoom(target, inward) {
 
 // ---------- scéna ----------
 let bubble = null; // { sheep, icon, until }
-let lockBubble = 0;
 const house = (id) => K.L.chalupy.find((c) => c.id === id);
 
 // Zapomenutý rampouch (Daniel 2026-11-22): les je prošlý, ale rampouch chybí → na kraji lesa bílý kruh,
@@ -406,13 +405,9 @@ K.scenes.louka = {
       if (K.state.solved[c.id]) K.drawIcon(ctx, K.CHALETS[c.id], c.x, c.y - c.w * 0.9, 18, '#fffbea');
       else if (K.state.asked) K.drawHint(ctx, c.x, c.y - c.w * 0.15, c.w * 0.9);
     }
-    const v = K.L.vrchol;
-    if (K.state.asked) {
-      if (K.hasAllItems()) K.drawHint(ctx, v.x, v.y, 40);
-      // bez všech tří věcí: bublina s tou, která ještě chybí
-      const missing = K.ITEMS.find((it) => !K.state.items.includes(it));
-      if (lockBubble > K.time && missing) K.drawBubble(ctx, v.x, v.y - 6, 0.45, missing);
-    }
+    // vrchol se objeví (kroužek, kurzor, klik), až jsou v batohu všechny tři věci (Daniel 2026-12-03: dřív šel
+    // najít a kliknout i bez nich)
+    if (K.state.asked && K.hasAllItems()) K.drawHint(ctx, K.L.vrchol.x, K.L.vrchol.y, 40);
     if (fhint) K.drawHint(ctx, fhint.x, fhint.y, FOREST_HINT_R);
 
     drawFootprints(ctx);
@@ -433,7 +428,7 @@ K.scenes.louka = {
     if (K.sheepAt(p) || grouseAt(p)) return true;
     if (fhint && K.dist(p, fhint) < FOREST_HINT_R) return true;
     if (!K.state.asked) return false;
-    if (K.dist(p, K.L.vrchol) < 50) return true;
+    if (K.hasAllItems() && K.dist(p, K.L.vrchol) < 50) return true;
     return K.L.chalupy.some((c) => K.CHALETS[c.id] && !K.state.solved[c.id] && K.dist(p, c) < c.w);
   },
 
@@ -446,7 +441,7 @@ K.scenes.louka = {
     }
     if (fhint && K.dist(p, fhint) < FOREST_HINT_R) return backToForest();
     if (K.state.asked) {
-      if (K.dist(p, K.L.vrchol) < 50) return K.hasAllItems() ? enterPlace('vrchol', K.L.vrchol) : (lockBubble = K.time + 2);
+      if (K.hasAllItems() && K.dist(p, K.L.vrchol) < 50) return enterPlace('vrchol', K.L.vrchol);
       const c = K.L.chalupy.find((h) => K.CHALETS[h.id] && !K.state.solved[h.id] && K.dist(p, h) < h.w);
       if (c) return enterPlace(c.id, c);
     }
