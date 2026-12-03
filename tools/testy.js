@@ -223,6 +223,22 @@ Object.assign(window.SCENARE, {
   loutkaOtocit: [['ceka', 300], ['klik', 960, 600], ['ceka', 800]], // děda: klik = otočí se (fajfka zrcadlově)
 });
 
+// vrchol bez všech tří věcí: klik na něj nic neotevře, kluk jen dojde po louce (Daniel 2026-12-03)
+window.SCENARE.vrcholZavreno = [['ceka', 2500], ['klikOvce', 0], ['ceka', 300], ['klikVrchol'], ['ceka', 4000]];
+
+// přípravy scén pro hudební klipy (js/klip.js, tools/klip.py): scéna v tom stavu, ve kterém hraje její skladba
+Object.assign(window.SCENARE, {
+  klipLouka: [['ceka', 2500]],
+  klipPochod: [['bezLesa'], ['ceka', 2500]],
+  klipLes: [['ceka', 300], ['cekaVolno'], ...VETEV, ['cekaVolno'], ['ceka', 1500]], // větev v potoce, slunce svítí
+  klipKour: [['ceka', 1500], ['cekaVolno']],
+  klipOhen: [...OKNO, ['klik', 1735, 900], ['cekaVolno']], // okno, roští od dveří, oheň hoří
+  klipZaba: [...MUKA_VETVE],
+  klipUtekla: [...MUKA_VETVE, ...MUKA_DYM, ['ceka', 5000]],
+  klipVrchol: [['cekaVolno']],
+  klipKytka: [...VRCHOL_HRA],
+});
+
 // celá hra od začátku do titulku
 const navstiv = (id, kroky) => [['klikChalupa', id], ['cekaScena', id], ['ceka', 700], ...kroky, ['cekaScena', 'louka'], ['ceka', 1500]];
 window.SCENARE.cela = [

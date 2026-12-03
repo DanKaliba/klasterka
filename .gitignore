@@ -7,3 +7,5 @@ __pycache__/
 sounds/
 # stažený terén a OpenStreetMap pro tools/teren.py
 tools/cache/
+# hudební klipy: rozbor hudby, snímky a videa (tools/klip.py), nejdou do hry
+klipy/

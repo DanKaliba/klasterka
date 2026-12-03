@@ -146,7 +146,7 @@ const CLIPS = {
   } },
 };
 
-const heroMode = (o) => (o.face === 'startle' ? 'startle' : o.face === 'wet' ? 'wet' : o.wave ? 'wave' : o.reach ? 'reach' : o.walking ? 'walk' : 'stand');
+const heroMode = (o) => (o.pose ? 'pose' : o.face === 'startle' ? 'startle' : o.face === 'wet' ? 'wet' : o.wave ? 'wave' : o.reach ? 'reach' : o.walking ? 'walk' : 'stand');
 const heroKey = (o) => [heroMode(o), o.arm || '', o.reach ? (o.reachA ?? 0.4).toFixed(3) : '', o.laugh ? 'L' : ''].join('|');
 // cílová póza pro volby o; tm = jak dlouho stav trvá, t = čas (obojí po krocích LOUTKA_FPS)
 function heroTarget(o, tm, t) {
@@ -164,6 +164,7 @@ function heroTarget(o, tm, t) {
     Object.assign(q, WET);
     q.lean += 0.025 * Math.sin(t * 47); // třese se
   } else if (mode === 'startle') startlePose(q, tm);
+  else if (mode === 'pose') Object.assign(q, o.pose);
   if ((mode === 'walk' || mode === 'stand') && o.arm === 'hold') Object.assign(q, HOLD);
   if ((mode === 'walk' || mode === 'stand') && o.arm === 'mouth') Object.assign(q, MOUTH);
   if (mode === 'walk' || mode === 'stand') {
@@ -316,6 +317,7 @@ K.heroMouth = (x, y, s, o = {}) => heroPoint(x, y, s, o, 'mouth');
 // posune zobrazenou pózu bez kreslení (ladicí scéna v testech, kde se kreslí jen poslední snímek)
 K.heroTick = (o = {}) => { if (heroParts()) heroDisplay(o); };
 // o.face: 'wet' (schoulí se a drží si klobouk; po skončení se otřepe) | 'startle' (lek: vyskočí, klobouk vyletí);
+// o.pose: vlastní póza (klíče jako POSE_KEYS, co chybí, je ve stoji) místo chůze a drobností, hudební klipy (js/klip.js);
 // o.arm: 'hold' | 'mouth' | 'point' (ukazuje před sebe); o.laugh (směje se); o.reach (+ o.reachA), o.wave; o.halo (výchozí ano): světlý obrys, ať je malý
 // panáček vidět na fotce louky
 function drawHeroPuppet(ctxIn, x, y, s, o) {
@@ -366,7 +368,7 @@ function heroHaloCanvas(size) {
   return heroHalo;
 }
 // společné pro další loutky (děda v js/deda.js): kroky, chvění, přechody, nýtky
-K.LOUTKA_UTIL = { FPS: LOUTKA_FPS, JITTER, PIN_R, pinImg, ramp, smooth, env, mix };
+K.LOUTKA_UTIL = { FPS: LOUTKA_FPS, JITTER, PIN_R, pinImg, ramp, smooth, env, mix, STAND, ST_CROUCH, ST_AIR };
 return drawHeroPuppet;
 })();
 

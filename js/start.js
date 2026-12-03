@@ -27,7 +27,8 @@
     .flatMap(([, parts]) => Object.values(parts).map((sp) => sp.src));
   await K.load([K.frameSrc('2025-12-28_1300'), K.frameSrc('2026-01-05_0900'), ...heroSrcs]);
   // zbytek snímků pro finále se načítá na pozadí během hraní
-  K.load(window.SNIMKY.map(K.frameSrc));
+  // (klip natáčí v Chromu bez paměti: ostatní snímky nahrává jen finále, jinak by zabraly přes 600 MB)
+  if (!K.params.has('klip') || K.params.get('scena') === 'finale') K.load(window.SNIMKY.map(K.frameSrc));
 
   // scény se jmenují podle chalup na mapě; jména souborů (muka.js, kuchyne.js) fungují taky
   const ALIAS = { muka: 'kriz', studanka: 'kriz', kuchyne: 'kantorska' };
@@ -53,6 +54,11 @@
   if (K.params.has('skript')) {
     const s = document.createElement('script');
     s.src = 'tools/testy.js';
+    document.body.appendChild(s);
+  }
+  if (K.params.has('klip')) { // hudební klip (tools/klip.py): tanec hrdiny, čeká na přípravu scény ze skriptu
+    const s = document.createElement('script');
+    s.src = 'js/klip.js';
     document.body.appendChild(s);
   }
 })();

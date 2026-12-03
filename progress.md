@@ -19,7 +19,8 @@ vyroste, rozkvete a pyl z ní zasype Krkonoše jako sníh → finále.
   z lesa. Od 2026-11-09 nemají úkol Skočka, Jelínek a Nová Klínovka (jejich detaily s lyžemi, kolem a čajem
   v chalupy.js zůstaly a jdou otevřít přes `?scena=`; Daniel rozhodne, co s nimi), Spisovatel a Ranč úkol
   nemají od 2026-11-05 (kód v historii gitu). Všechny v noci svítí.
-  Na vrchol se dá jít, až jsou v batohu všechny 3 věci; jinak bublina s tou, která chybí.
+  Na vrchol se dá jít, až jsou v batohu všechny 3 věci; do té doby nemá kroužek, kurzor ani klik (Daniel 2026-12-03,
+  dřív šel najít dřív; bublina s chybějící věcí zrušena). Test `vrcholZavreno`.
 - Les mezi dolní a horní loukou (2026-11-05, Daniel vybral variantu „zatoulaný beran“), `js/les.js`:
   otevře se sám, když panáček poprvé dojde na kraj lesa (skrytý úsek cesty, `K.forestSpan`); rozběhnutá
   chůze do chalupy po návratu pokračuje z druhého kraje. Cestou zpět je vyřešený a jen se projde.
@@ -177,6 +178,9 @@ vyroste, rozkvete a pyl z ní zasype Krkonoše jako sníh → finále.
   Fajfka (Daniel 2026-11-26): vytažená z batůžku a použitá kamkoli do scény (i na hrudku) = kluk si třikrát
   potáhne a vyfoukne dým, pak je zpátky v batůžku (`smokePipe`, testy `vrcholFajfka`, `vrcholFajfkaPak`).
   Hrnek ani špatná položka se na hrudku nezasadí, kluk ukáže, co je na řadě.
+  Hráči hru s tetřívkem dohráli spíš náhodným klikáním (Daniel 2026-12-03). Pravidla se už měnit nebudou,
+  jen z toho je lekce. `python tools/sim_tetrivek.py`: naslepo vyhraje do 3 vyzvání 61–70 %, nejlíp
+  (táhnout do 14) 89 %, průměrně 3,6 proti 1,9 vyzvání.
   Pozadí je Danielův obrázek (2026-11-18, prompt V, pics/podklady-vrchol/vrchol-V.png): `python tools/vrchol.py`
   → assets/sceny/vrchol.jpg a vrstva vrchol-hrudka.png (ztmavená hrudka, prolne se po zalití). Mužík, plochý
   kámen a hrudka jsou v pozadí; hra na ně kreslí jen kamínky, karty, rabuše a květinu.
@@ -219,6 +223,16 @@ vyroste, rozkvete a pyl z ní zasype Krkonoše jako sníh → finále.
   `python tools/teren.py` (stahuje terén a OSM do tools/cache/, gitignore)
 - `js/snimky.js` + `assets/frames/*.webp` generuje `python tools/snimky.py` z `pics/`
 - `tools/testy.js` + `tools/test.ps1` skriptované průchody v headless Chromu
+- Hudební klipy (Daniel 2026-12-01, k Janovým skladbám v `sounds/hudba/`): hrdina tančí podle hudby ve scéně, ke které
+  skladba patří. `python tools/klip_analyza.py` → `klipy/<jméno>.json` (doby, hlasitost, basy), `python tools/klip.py
+  <jméno ...|vse> [--max 20]` natočí klip (server na 8011, headless Chrome přetáčí hru po snímcích přes `js/klip.js`, ffmpeg
+  složí `klipy/<jméno>.mp4` 1920×1080, 30 fps, s původní skladbou a fadem; snímky jsou v %TEMP%\klip-snimky, ne v OneDrivu).
+  Hrdina dostal volbu `o.pose` (vlastní póza kloubů, kresleni.js); `js/klip.js` má 13 pohybů (hop, march, parade, armsUp,
+  clap, sway, kick, twist, hatTip, frog, disco, flap, groove, rise) a vybírá je po dvou taktech podle hlasitosti; scéna
+  se připraví skriptem klip* v tools/testy.js (`STYL` v klip.js: scale/at = velikost a místo hrdiny). Finále se zpomalí
+  (osa 88 s, skladba 138 s). Ladění: `?listek=<pohyb>` (12 póz do mřížky), `?snimek=N`, `KLIP_POHYB=hop`, `KLIP_LOG=<soubor>`.
+  Pozor: Chrome při natáčení občas uvízne, klip.py ho po 240 s bez snímku spustí znovu (do 3×).
+  Klipy jsou gitignorované (`klipy/`).
 
 ## Testování
 Playwright tu nejde (firemní politika blokuje remote debugging), Node není. Místo toho:
